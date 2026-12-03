@@ -27,6 +27,42 @@ homicide_clean =
     victim_age = as.numeric(na_if(victim_age, "Unknown"))
   )
 
+```
+
+```{r}
+homicide_model =
+  homicide_clean |>
+  filter(
+    !is.na(victim_age),
+    victim_sex %in% c("Female", "Male")
+  ) |>
+  mutate(
+    victim_sex = fct_relevel(victim_sex, "Female"),
+    victim_race = fct_relevel(victim_race, "White")
+  )
+
+baltimore_df =
+  homicide_model |>
+  filter(city_state == "Baltimore, MD")
+
+baltimore_fit =
+  glm(
+    resolved ~ victim_age + victim_sex + victim_race,
+    data = baltimore_df,
+    family = binomial()
+  )
+
+baltimore_or =
+  baltimore_fit |>
+  broom::tidy(conf.int = TRUE) |>
+  filter(term == "victim_sexMale") |>
+  transmute(
+    odds_ratio = exp(estimate),
+    conf_low = exp(conf.low),
+    conf_high = exp(conf.high)
+  )
+
+baltimore_or
 
 ```
 
