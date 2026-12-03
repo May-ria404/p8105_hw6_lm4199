@@ -95,15 +95,28 @@ city_or =
     conf_high = exp(conf.high)
   )
 
-dim(city_or)
+```
 
-city_or |> filter(city_state == "Baltimore, MD")
+```{r}
+city_or |>
+  mutate(city_state = fct_reorder(city_state, odds_ratio)) |>
+  ggplot(aes(x = city_state, y = odds_ratio)) +
+  geom_hline(yintercept = 1, linetype = "dashed", color = "grey50") +
+  geom_errorbar(aes(ymin = conf_low, ymax = conf_high), width = 0.2) +
+  geom_point() +
+  coord_flip() +
+  labs(
+    title = "Adjusted odds of homicide resolution by city",
+    x = NULL,
+    y = "Adjusted odds ratio (male vs. female)"
+  ) +
+  theme_minimal()
 
 ```
 
+In Baltimore, the adjusted odds ratio for closure by arrest was `r round(baltimore_or$odds_ratio, 3)` (95% CI `r round(baltimore_or$conf_low, 3)` to `r round(baltimore_or$conf_high, 3)`) for cases involving male versus female victims. At the same victim age and race, the estimated odds of closure by arrest for cases involving male victims were about `r round(100 * (1 - baltimore_or$odds_ratio))`% lower.
 
-
-
+Across `r nrow(city_or)` cities, `r sum(city_or$odds_ratio < 1)` point estimates were below 1. The city-specific 95% confidence intervals were entirely below 1 in `r sum(city_or$conf_high < 1)` cities and included 1 in `r sum(city_or$conf_low <= 1 & city_or$conf_high >= 1)` cities. Albuquerque had the largest point estimate, `r round(max(city_or$odds_ratio), 2)`, and its wide interval included 1.
 
 
 
