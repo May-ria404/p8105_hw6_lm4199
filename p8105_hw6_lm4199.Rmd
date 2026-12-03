@@ -66,3 +66,49 @@ baltimore_or
 
 ```
 
+```{r}
+city_models =
+  homicide_model |>
+  select(city_state, resolved, victim_age, victim_sex, victim_race) |>
+  nest(data = -city_state) |>
+  mutate(
+    models = map(
+      data,
+      \(df) glm(
+        resolved ~ victim_age + victim_sex + victim_race,
+        data = df,
+        family = binomial()
+      )
+    ),
+    results = map(models, broom::tidy, conf.int = TRUE)
+  )
+
+city_or =
+  city_models |>
+  select(-data, -models) |>
+  unnest(results) |>
+  filter(term == "victim_sexMale") |>
+  transmute(
+    city_state,
+    odds_ratio = exp(estimate),
+    conf_low = exp(conf.low),
+    conf_high = exp(conf.high)
+  )
+
+dim(city_or)
+
+city_or |> filter(city_state == "Baltimore, MD")
+
+```
+
+
+
+
+
+
+
+
+
+
+
+
