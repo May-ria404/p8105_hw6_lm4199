@@ -1,0 +1,32 @@
+---
+title: "Homework6"
+output: github_document
+---
+
+```{r setup, include=FALSE}
+library(tidyverse)
+```
+
+## Problem 1
+
+```{r}
+homicide_raw =
+  read_csv("data/homicide-data.csv")
+
+homicide_clean =
+  homicide_raw |>
+  mutate(
+    city_state = str_c(city, state, sep = ", "),
+    resolved = as.numeric(disposition == "Closed by arrest")
+  ) |>
+  filter(
+    !city_state %in% c("Dallas, TX", "Phoenix, AZ", "Kansas City, MO", "Tulsa, AL"),
+    victim_race %in% c("White", "Black")
+  ) |>
+  mutate(
+    victim_age = as.numeric(na_if(victim_age, "Unknown"))
+  )
+
+
+```
+
