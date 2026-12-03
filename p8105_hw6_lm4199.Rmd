@@ -199,8 +199,25 @@ boot_results |>
 
 ```
 
+```{r}
+boot_ci =
+  boot_results |>
+  pivot_longer(
+    cols = c(r_squared, beta_ratio),
+    names_to = "statistic",
+    values_to = "estimate"
+  ) |>
+  group_by(statistic) |>
+  summarise(
+    ci_lower = quantile(estimate, 0.025),
+    ci_upper = quantile(estimate, 0.975),
+    .groups = "drop"
+  )
 
+boot_ci
 
+```
 
+Across `r nrow(boot_results)` bootstrap samples, the R-squared estimates were concentrated around 0.91, with a 95% percentile interval from `r round(boot_ci$ci_lower[boot_ci$statistic == "r_squared"], 3)` to `r round(boot_ci$ci_upper[boot_ci$statistic == "r_squared"], 3)`. Most coefficient ratios were negative, and the distribution had long tails on both sides. The extreme ratios arose when the estimated precipitation coefficient was close to zero. The 95% percentile interval for the ratio extended from `r round(boot_ci$ci_lower[boot_ci$statistic == "beta_ratio"], 2)` to `r round(boot_ci$ci_upper[boot_ci$statistic == "beta_ratio"], 2)`, spanning both negative and positive values. Both intervals use all bootstrap estimates.
 
 
