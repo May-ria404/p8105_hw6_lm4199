@@ -5,6 +5,8 @@ output: github_document
 
 ```{r setup, include=FALSE}
 library(tidyverse)
+library(p8105.datasets)
+
 ```
 
 ## Problem 1
@@ -118,6 +120,31 @@ In Baltimore, the adjusted odds ratio for closure by arrest was `r round(baltimo
 
 Across `r nrow(city_or)` cities, `r sum(city_or$odds_ratio < 1)` point estimates were below 1. The city-specific 95% confidence intervals were entirely below 1 in `r sum(city_or$conf_high < 1)` cities and included 1 in `r sum(city_or$conf_low <= 1 & city_or$conf_high >= 1)` cities. Albuquerque had the largest point estimate, `r round(max(city_or$odds_ratio), 2)`, and its wide interval included 1.
 
+## Problem 2
+
+```{r}
+data("weather_df")
+
+central_park_df =
+  weather_df |>
+  filter(name == "CentralPark_NY") |>
+  select(tmax, tmin, prcp)
+
+weather_fit =
+  lm(tmax ~ tmin + prcp, data = central_park_df)
+
+weather_fit |>
+  broom::glance() |>
+  select(r.squared)
+
+weather_fit |>
+  broom::tidy() |>
+  filter(term %in% c("tmin", "prcp")) |>
+  select(term, estimate) |>
+  pivot_wider(names_from = term, values_from = estimate) |>
+  transmute(beta_ratio = tmin / prcp)
+
+```
 
 
 
