@@ -255,7 +255,34 @@ sum(is.na(birthweight_df))
 
 ```
 
+```{r}
+birthweight_fit =
+  lm(
+    bwt ~ bhead + blength + gaweeks + babysex + smoken,
+    data = birthweight_df
+  )
 
+```
+
+```{r}
+birthweight_diagnostics =
+  birthweight_df |>
+  modelr::add_predictions(birthweight_fit) |>
+  modelr::add_residuals(birthweight_fit)
+
+birthweight_diagnostics |>
+  ggplot(aes(x = pred, y = resid)) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "grey") +
+  geom_point(alpha = 0.25) +
+  geom_smooth(method = "loess", formula = y ~ x, se = FALSE, color = "steelblue") +
+  labs(
+    title = "Residuals vs. fitted birthweight",
+    x = "Fitted birthweight (g)",
+    y = "Residual (g)"
+  ) +
+  theme_minimal()
+
+```
 
 
 
