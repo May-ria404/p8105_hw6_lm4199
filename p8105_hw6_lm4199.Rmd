@@ -220,4 +220,46 @@ boot_ci
 
 Across `r nrow(boot_results)` bootstrap samples, the R-squared estimates were concentrated around 0.91, with a 95% percentile interval from `r round(boot_ci$ci_lower[boot_ci$statistic == "r_squared"], 3)` to `r round(boot_ci$ci_upper[boot_ci$statistic == "r_squared"], 3)`. Most coefficient ratios were negative, and the distribution had long tails on both sides. The extreme ratios arose when the estimated precipitation coefficient was close to zero. The 95% percentile interval for the ratio extended from `r round(boot_ci$ci_lower[boot_ci$statistic == "beta_ratio"], 2)` to `r round(boot_ci$ci_upper[boot_ci$statistic == "beta_ratio"], 2)`, spanning both negative and positive values. Both intervals use all bootstrap estimates.
 
+## Problem 3
+
+```{r}
+birthweight_raw =
+  read_csv("data/birthweight.csv")
+
+glimpse(birthweight_raw)
+
+count(birthweight_raw, babysex)
+count(birthweight_raw, malform)
+count(birthweight_raw, frace)
+count(birthweight_raw, mrace)
+
+birthweight_df =
+  birthweight_raw |>
+  mutate(
+    babysex = factor(babysex, levels = c(1, 2), labels = c("Male", "Female")),
+    malform = factor(malform, levels = c(0, 1), labels = c("Absent", "Present")),
+    frace = factor(
+      frace,
+      levels = c(1, 2, 3, 4, 8, 9),
+      labels = c("White", "Black", "Asian", "Puerto Rican", "Other", "Unknown")
+    ),
+    mrace = factor(
+      mrace,
+      levels = c(1, 2, 3, 4, 8),
+      labels = c("White", "Black", "Asian", "Puerto Rican", "Other")
+    )
+  )
+
+sum(is.na(birthweight_raw))
+sum(is.na(birthweight_df))
+
+```
+
+
+
+
+
+
+
+
 
